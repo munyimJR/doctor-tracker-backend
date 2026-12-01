@@ -48,6 +48,9 @@ patientSchema.index(NEWEST_FIRST);
 patientSchema.index({ doctor: 1, ...NEWEST_FIRST });
 patientSchema.index({ status: 1, ...NEWEST_FIRST });
 patientSchema.index({ condition: 1, ...NEWEST_FIRST });
+// Dashboard breakdowns by age and by doctor read only these three fields, so the
+// database answers from the index without loading patient records.
+patientSchema.index({ createdAt: -1, doctor: 1, age: 1 });
 patientSchema.index({ searchTokens: 1 });
 
 export const PatientModel = model<Patient>("Patient", patientSchema);

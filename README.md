@@ -144,7 +144,7 @@ filter by `specialization` and `hospital`; patients by `condition`, `status` and
 
 Indexes follow the queries: the equality filter first, then the sort, which also
 serves the date range. This is the output of `npm run db:explain` on the sample data
-(48 doctors, 1,248 patients), measured on 1 December 2026.
+(48 doctors, 1,248 patients), measured on 2 December 2026.
 
 | Query                          | Index                            | Keys read | Records read |  Returned |
 | ------------------------------ | -------------------------------- | --------: | -----------: | --------: |
@@ -157,8 +157,10 @@ serves the date range. This is the output of `npm run db:explain` on the sample 
 | One doctor's patients          | `doctor, createdAt, _id`         |         7 |            7 |         7 |
 | Patient search                 | `searchTokens`                   |        62 |           61 |        10 |
 | Patient counts for a page      | `doctor, createdAt, _id`         |        87 |        **0** |        10 |
-| Dashboard, patients per day    | `createdAt, _id`                 |       268 |        **0** |        30 |
+| Dashboard, patients per day    | `createdAt, _id`                 |       261 |        **0** |        29 |
 | Dashboard, top doctors         | `doctor, createdAt, _id`         |     1,248 |        **0** | 48 groups |
+| Dashboard, patients by age     | `createdAt, doctor, age`         |       261 |        **0** |  4 groups |
+| Dashboard, patients by field   | `createdAt, doctor, age`         |       261 |        **0** | 48 groups |
 
 None scans the whole collection. "0 records read" means the index alone answered.
 A search reads every match before sorting them, so very common prefixes cost more.

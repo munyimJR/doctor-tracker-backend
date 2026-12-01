@@ -7,7 +7,11 @@ import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../db/connect.js";
 import { addDays, createdBetween, today } from "../lib/dates.js";
 import { NEWEST_FIRST } from "../lib/pagination.js";
-import { patientsPerPeriodPipeline } from "../modules/dashboard/dashboard.queries.js";
+import {
+  ageGroupsPipeline,
+  patientsBySpecializationPipeline,
+  patientsPerPeriodPipeline,
+} from "../modules/dashboard/dashboard.queries.js";
 import { DoctorModel } from "../modules/doctors/doctor.model.js";
 import {
   buildDoctorFilter,
@@ -96,6 +100,11 @@ async function explain() {
       () => pipeline(patientsPerPeriodPipeline(range, "day", timeZone)),
     ],
     ["Dashboard: top doctors", () => pipeline(topDoctorsPipeline(5))],
+    ["Dashboard: patients by age", () => pipeline(ageGroupsPipeline(range))],
+    [
+      "Dashboard: patients by specialization",
+      () => pipeline(patientsBySpecializationPipeline(range)),
+    ],
   ];
 
   const results = [];
