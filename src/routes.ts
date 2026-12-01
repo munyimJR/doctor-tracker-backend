@@ -2,7 +2,9 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { requireAdmin } from "./middleware/authenticate.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { dashboardRouter } from "./modules/dashboard/dashboard.routes.js";
 import { doctorRouter } from "./modules/doctors/doctor.routes.js";
+import { optionsRouter } from "./modules/options/options.routes.js";
 import { patientRouter } from "./modules/patients/patient.routes.js";
 
 export function createApiRouter() {
@@ -18,6 +20,8 @@ export function createApiRouter() {
   // Everything below holds practice data, so it requires a signed-in administrator.
   router.use("/doctors", requireAdmin, doctorRouter);
   router.use("/patients", requireAdmin, patientRouter);
+  router.use("/dashboard", requireAdmin, dashboardRouter);
+  router.use("/meta", requireAdmin, optionsRouter);
 
   return router;
 }
