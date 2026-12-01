@@ -8,6 +8,15 @@ authenticates users, validates every request and does all filtering, pagination 
 aggregation inside the database. The web client lives in
 [doctor-tracker-frontend](https://github.com/munyimJR/doctor-tracker-frontend).
 
+## Live demo
+
+- API: <https://doctor-tracker-backend-udpl.onrender.com/api/v1/health>
+- Website that uses it: <https://doctor-tracker-frontend-sand.vercel.app>
+
+Every endpoint except health, sign-in and sign-out needs an administrator session, so
+open the website to see the data. The API runs on a free plan that sleeps when idle,
+so the first request after a pause can take about a minute.
+
 ## Tech stack
 
 | Area                  | Choice                                                   |
