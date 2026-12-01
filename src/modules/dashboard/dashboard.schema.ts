@@ -5,7 +5,7 @@ import { day, optionalFilter } from "../../lib/validation.js";
 
 const DEFAULT_DAYS = 30;
 /** Limits how much one request can aggregate and how many chart points it returns. */
-export const MAX_RANGE_DAYS = 1830;
+const MAX_RANGE_DAYS = 1830;
 
 export const dashboardSchema = z
   .object({

@@ -30,13 +30,7 @@ export const updatePatientSchema = createPatientSchema
     error: "Send at least one field to change.",
   });
 
-export const PATIENT_SORT_FIELDS = [
-  "name",
-  "age",
-  "condition",
-  "status",
-  "createdAt",
-] as const;
+const PATIENT_SORT_FIELDS = ["name", "age", "condition", "status", "createdAt"] as const;
 
 export const listPatientsSchema = z.object({
   ...listQueryShape,

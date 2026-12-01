@@ -75,7 +75,7 @@ export async function createDoctor(input: CreateDoctorInput) {
   }
 }
 
-/** Every doctor's name and field, for dropdowns. Answered from an index. */
+/** Every doctor's name and field, for dropdowns, in the order of the name index. */
 export async function listDoctorOptions() {
   const doctors = await DoctorModel.find({}, { name: 1, specialization: 1 })
     .sort({ name: 1 })

@@ -16,12 +16,7 @@ export const createDoctorSchema = z.object({
   email,
 });
 
-export const DOCTOR_SORT_FIELDS = [
-  "name",
-  "specialization",
-  "hospital",
-  "createdAt",
-] as const;
+const DOCTOR_SORT_FIELDS = ["name", "specialization", "hospital", "createdAt"] as const;
 
 export const listDoctorsSchema = z.object({
   ...listQueryShape,

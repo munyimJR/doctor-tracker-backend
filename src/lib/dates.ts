@@ -73,7 +73,7 @@ export function createdBetween(
 export type Interval = "day" | "week" | "month";
 
 /** First day of the day, Monday-based week or month that contains `day`. */
-export function periodStart(day: string, interval: Interval) {
+function periodStart(day: string, interval: Interval) {
   if (interval === "month") return `${day.slice(0, 7)}-01`;
   if (interval === "week") {
     const daysSinceMonday = (toUtcDate(day).getUTCDay() + 6) % 7;
