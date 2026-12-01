@@ -4,6 +4,8 @@ services:
     name: doctor-tracker-api
     runtime: node
     plan: free
+    # Close to the Atlas cluster and to the practice.
+    region: singapore
     # TypeScript is a development dependency, so the build must install those too.
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
