@@ -6,7 +6,13 @@ import { DoctorModel } from "../doctors/doctor.model.js";
 import { topDoctorsPipeline } from "../doctors/doctor.queries.js";
 import { PatientModel } from "../patients/patient.model.js";
 import { toPatientDto, WITH_DOCTOR } from "../patients/patient.service.js";
-import { countByPipeline, patientsPerPeriodPipeline } from "./dashboard.queries.js";
+import {
+  AGE_BANDS,
+  ageGroupsPipeline,
+  countByPipeline,
+  patientsBySpecializationPipeline,
+  patientsPerPeriodPipeline,
+} from "./dashboard.queries.js";
 import type { DashboardQuery } from "./dashboard.schema.js";
 
 const TOP_DOCTORS = 5;
@@ -36,7 +42,8 @@ export async function getDashboardStats({ from, to, interval }: DashboardQuery) 
     statuses,
     conditions,
     topDoctors,
-    specializations,
+    ageGroups,
+    patientsBySpecialization,
     recentPatients,
   ] = await Promise.all([
     DoctorModel.estimatedDocumentCount(),
@@ -48,7 +55,10 @@ export async function getDashboardStats({ from, to, interval }: DashboardQuery) 
     PatientModel.aggregate<NamedCount>(countByPipeline("status", range)),
     PatientModel.aggregate<NamedCount>(countByPipeline("condition", range)),
     PatientModel.aggregate<TopDoctor>(topDoctorsPipeline(TOP_DOCTORS)),
-    DoctorModel.aggregate<NamedCount>(countByPipeline("specialization")),
+    PatientModel.aggregate<{ _id: number | "other"; count: number }>(
+      ageGroupsPipeline(range),
+    ),
+    PatientModel.aggregate<NamedCount>(patientsBySpecializationPipeline(range)),
     PatientModel.find()
       .sort(NEWEST_FIRST)
       .limit(RECENT_PATIENTS)
@@ -58,6 +68,7 @@ export async function getDashboardStats({ from, to, interval }: DashboardQuery) 
 
   const countByPeriod = new Map(periods.map((item) => [item.period, item.count]));
   const countByStatus = new Map(statuses.map((item) => [item.name, item.count]));
+  const countByAgeBand = new Map(ageGroups.map((item) => [item._id, item.count]));
 
   return {
     totals: {
@@ -78,7 +89,13 @@ export async function getDashboardStats({ from, to, interval }: DashboardQuery) 
     })),
     conditions,
     topDoctors,
-    specializations,
+    // Every band is listed, in age order, even when it has no patients.
+    ageGroups: AGE_BANDS.map(({ name, range, from }) => ({
+      name,
+      range,
+      count: countByAgeBand.get(from) ?? 0,
+    })),
+    patientsBySpecialization,
     recentPatients: recentPatients.map(toPatientDto),
   };
 }
