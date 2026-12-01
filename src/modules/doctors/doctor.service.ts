@@ -1,6 +1,7 @@
 import { env } from "../../config/env.js";
 import { AppError, notFound } from "../../lib/app-error.js";
-import { countMatching, NEWEST_FIRST, toPage } from "../../lib/pagination.js";
+import { countMatching, toPage } from "../../lib/pagination.js";
+import { toSort } from "../../lib/sorting.js";
 import { isObjectId } from "../../lib/validation.js";
 import { nextCode } from "../counters/counter.model.js";
 import { buildDoctorFilter, countPatientsByDoctor } from "./doctor.queries.js";
@@ -26,7 +27,7 @@ export async function listDoctors(query: ListDoctorsQuery) {
   // The page and the total do not depend on each other, so they run together.
   const [doctors, total] = await Promise.all([
     DoctorModel.find(filter)
-      .sort(NEWEST_FIRST)
+      .sort(toSort(query.sort, query.order))
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

@@ -7,6 +7,7 @@ import {
   phone,
   requiredText,
 } from "../../lib/validation.js";
+import { sortShape } from "../../lib/sorting.js";
 
 export const createPatientSchema = z.object({
   name: requiredText("the patient's name"),
@@ -29,8 +30,17 @@ export const updatePatientSchema = createPatientSchema
     error: "Send at least one field to change.",
   });
 
+export const PATIENT_SORT_FIELDS = [
+  "name",
+  "age",
+  "condition",
+  "status",
+  "createdAt",
+] as const;
+
 export const listPatientsSchema = z.object({
   ...listQueryShape,
+  ...sortShape(PATIENT_SORT_FIELDS),
   condition: optionalFilter(z.string().trim().max(100)),
   status: optionalFilter(z.enum(PATIENT_STATUSES, { error: "Unknown status." })),
   doctorId: optionalFilter(objectId("Unknown doctor.")),

@@ -52,5 +52,10 @@ patientSchema.index({ condition: 1, ...NEWEST_FIRST });
 // database answers from the index without loading patient records.
 patientSchema.index({ createdAt: -1, doctor: 1, age: 1 });
 patientSchema.index({ searchTokens: 1 });
+// One index per sortable column, so ordering by it needs no sorting in memory.
+patientSchema.index({ name: 1, _id: 1 });
+patientSchema.index({ age: 1, _id: 1 });
+patientSchema.index({ condition: 1, _id: 1 });
+patientSchema.index({ status: 1, _id: 1 });
 
 export const PatientModel = model<Patient>("Patient", patientSchema);

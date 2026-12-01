@@ -6,6 +6,7 @@ import {
   phone,
   requiredText,
 } from "../../lib/validation.js";
+import { sortShape } from "../../lib/sorting.js";
 
 export const createDoctorSchema = z.object({
   name: requiredText("the doctor's name"),
@@ -15,8 +16,16 @@ export const createDoctorSchema = z.object({
   email,
 });
 
+export const DOCTOR_SORT_FIELDS = [
+  "name",
+  "specialization",
+  "hospital",
+  "createdAt",
+] as const;
+
 export const listDoctorsSchema = z.object({
   ...listQueryShape,
+  ...sortShape(DOCTOR_SORT_FIELDS),
   specialization: optionalFilter(z.string().trim().max(100)),
   hospital: optionalFilter(z.string().trim().max(100)),
 });

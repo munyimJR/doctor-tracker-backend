@@ -7,6 +7,7 @@ import { env } from "../config/env.js";
 import { connectDatabase, disconnectDatabase } from "../db/connect.js";
 import { addDays, createdBetween, today } from "../lib/dates.js";
 import { NEWEST_FIRST } from "../lib/pagination.js";
+import { toSort } from "../lib/sorting.js";
 import {
   ageGroupsPipeline,
   patientsBySpecializationPipeline,
@@ -35,6 +36,7 @@ function visit(value: unknown, onObject: (object: Plan) => void) {
 function summarize(explanation: unknown) {
   const indexes = new Set<string>();
   let scansCollection = false;
+  let sortsInMemory = false;
   let stats: Plan | undefined;
 
   visit(explanation, (object) => {
@@ -43,6 +45,9 @@ function summarize(explanation: unknown) {
       visit(object.winningPlan, (stage) => {
         if (typeof stage.indexName === "string") indexes.add(stage.indexName);
         if (stage.stage === "COLLSCAN") scansCollection = true;
+        // A SORT stage means the database ordered the rows itself instead of reading
+        // them in index order.
+        if (stage.stage === "SORT") sortsInMemory = true;
       });
     }
     if (!stats && typeof object.totalDocsExamined === "number") stats = object;
@@ -50,6 +55,7 @@ function summarize(explanation: unknown) {
 
   return {
     index: scansCollection ? "COLLECTION SCAN" : [...indexes].join(", ") || "none",
+    memorySort: sortsInMemory ? "YES" : "no",
     keys: stats?.totalKeysExamined,
     docs: stats?.totalDocsExamined,
     returned: stats?.nReturned,
@@ -65,16 +71,20 @@ async function explain() {
   const doctorId = doctors[0]?._id.toString();
   if (!doctorId) throw new Error("No data to explain. Run `npm run seed` first.");
 
-  const doctorList = (query: object) =>
-    DoctorModel.find(buildDoctorFilter(listDoctorsSchema.parse(query), timeZone))
-      .sort(NEWEST_FIRST)
+  const doctorList = (input: object) => {
+    const query = listDoctorsSchema.parse(input);
+    return DoctorModel.find(buildDoctorFilter(query, timeZone))
+      .sort(toSort(query.sort, query.order))
       .limit(10)
       .explain("executionStats");
-  const patientList = (query: object) =>
-    PatientModel.find(buildPatientFilter(listPatientsSchema.parse(query), timeZone))
-      .sort(NEWEST_FIRST)
+  };
+  const patientList = (input: object) => {
+    const query = listPatientsSchema.parse(input);
+    return PatientModel.find(buildPatientFilter(query, timeZone))
+      .sort(toSort(query.sort, query.order))
       .limit(10)
       .explain("executionStats");
+  };
   const pipeline = (stages: PipelineStage[]) =>
     PatientModel.aggregate(stages).explain("executionStats");
 
@@ -83,6 +93,11 @@ async function explain() {
     ["Doctors: first page", () => doctorList({})],
     ["Doctors: by specialization", () => doctorList({ specialization: "Cardiology" })],
     ["Doctors: search", () => doctorList({ search: "rahman" })],
+    ["Doctors: sorted by name", () => doctorList({ sort: "name", order: "asc" })],
+    [
+      "Doctors: sorted by hospital (Z–A)",
+      () => doctorList({ sort: "hospital", order: "desc" }),
+    ],
     ["Patients: first page", () => patientList({})],
     ["Patients: by status", () => patientList({ status: "stable" })],
     [
@@ -91,6 +106,8 @@ async function explain() {
     ],
     ["Patients: of one doctor", () => patientList({ doctorId })],
     ["Patients: search", () => patientList({ search: "farh" })],
+    ["Patients: sorted by age", () => patientList({ sort: "age", order: "desc" })],
+    ["Patients: sorted by name", () => patientList({ sort: "name", order: "asc" })],
     [
       "Patient counts for a page",
       () => pipeline(patientCountPipeline(doctors.map((d) => d._id))),

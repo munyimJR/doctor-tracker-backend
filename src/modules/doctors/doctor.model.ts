@@ -43,6 +43,10 @@ doctorSchema.index(NEWEST_FIRST);
 doctorSchema.index({ specialization: 1, ...NEWEST_FIRST });
 doctorSchema.index({ hospital: 1, ...NEWEST_FIRST });
 doctorSchema.index({ searchTokens: 1 });
+// One index per sortable column, so ordering by it needs no sorting in memory.
+doctorSchema.index({ name: 1, _id: 1 });
+doctorSchema.index({ specialization: 1, _id: 1 });
+doctorSchema.index({ hospital: 1, _id: 1 });
 // The doctor dropdown, in alphabetical order.
 doctorSchema.index({ name: 1, specialization: 1 });
 

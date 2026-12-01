@@ -33,6 +33,12 @@ const envSchema = z.object({
         .map((origin) => origin.trim().replace(/\/$/, ""))
         .filter(Boolean),
     ),
+  // Builds missing indexes when the API starts. Off in production unless set, so a
+  // large live database is not slowed down by surprise.
+  AUTO_INDEX: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value === "true")),
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
   APP_TIMEZONE: z
     .string()
