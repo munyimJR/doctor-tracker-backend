@@ -15,7 +15,10 @@ function toAppError(error: unknown): AppError | null {
       field: issue.path.join("."),
       message: issue.message,
     }));
-    return new AppError(400, "VALIDATION_ERROR", "Check the submitted values.", details);
+    // A single problem explains itself; several are listed in the details.
+    const message =
+      details.length === 1 ? details[0]!.message : "Check the submitted values.";
+    return new AppError(400, "VALIDATION_ERROR", message, details);
   }
 
   // Errors raised by the JSON body parser.
