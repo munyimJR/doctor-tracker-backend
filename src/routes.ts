@@ -1,6 +1,9 @@
 import { Router } from "express";
 import mongoose from "mongoose";
+import { requireAdmin } from "./middleware/authenticate.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import { doctorRouter } from "./modules/doctors/doctor.routes.js";
+import { patientRouter } from "./modules/patients/patient.routes.js";
 
 export function createApiRouter() {
   const router = Router();
@@ -12,6 +15,9 @@ export function createApiRouter() {
   });
 
   router.use("/auth", createAuthRouter());
+  // Everything below holds practice data, so it requires a signed-in administrator.
+  router.use("/doctors", requireAdmin, doctorRouter);
+  router.use("/patients", requireAdmin, patientRouter);
 
   return router;
 }
