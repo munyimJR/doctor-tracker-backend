@@ -1,5 +1,7 @@
 # Doctor Tracker — API
 
+## Description
+
 Doctor Tracker is a secure administrative web application for medical practices, where
 an administrator manages doctors and their patients, finds any record with search,
 filters and pagination, and follows the growth of the practice on a dashboard. This

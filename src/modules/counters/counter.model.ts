@@ -10,7 +10,7 @@ const counterSchema = new Schema<Counter>(
 export const CounterModel = model<Counter>("Counter", counterSchema);
 
 const PREFIXES = { doctor: "DR", patient: "PT" } as const;
-export type RecordType = keyof typeof PREFIXES;
+type RecordType = keyof typeof PREFIXES;
 
 export const formatCode = (type: RecordType, value: number) =>
   `${PREFIXES[type]}-${String(value).padStart(4, "0")}`;

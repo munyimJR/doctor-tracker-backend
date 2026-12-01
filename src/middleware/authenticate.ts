@@ -12,7 +12,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 };
 
 /** Authorization: may this user do it? */
-export const requireRole =
+const requireRole =
   (...roles: Session["role"][]): RequestHandler =>
   (req, _res, next) => {
     if (!req.session || !roles.includes(req.session.role)) {

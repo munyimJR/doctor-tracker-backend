@@ -47,7 +47,5 @@ doctorSchema.index({ searchTokens: 1 });
 doctorSchema.index({ name: 1, _id: 1 });
 doctorSchema.index({ specialization: 1, _id: 1 });
 doctorSchema.index({ hospital: 1, _id: 1 });
-// The doctor dropdown, in alphabetical order.
-doctorSchema.index({ name: 1, specialization: 1 });
 
 export const DoctorModel = model<Doctor>("Doctor", doctorSchema);
