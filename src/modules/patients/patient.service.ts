@@ -1,7 +1,8 @@
 import type { Types } from "mongoose";
 import { env } from "../../config/env.js";
 import { notFound } from "../../lib/app-error.js";
-import { countMatching, NEWEST_FIRST, toPage } from "../../lib/pagination.js";
+import { countMatching, toPage } from "../../lib/pagination.js";
+import { toSort } from "../../lib/sorting.js";
 import { isObjectId } from "../../lib/validation.js";
 import { nextCode } from "../counters/counter.model.js";
 import { findDoctorOrFail } from "../doctors/doctor.service.js";
@@ -41,7 +42,7 @@ export async function listPatients(query: ListPatientsQuery) {
 
   const [patients, total] = await Promise.all([
     PatientModel.find(filter)
-      .sort(NEWEST_FIRST)
+      .sort(toSort(query.sort, query.order))
       .skip((page - 1) * limit)
       .limit(limit)
       .populate<{ doctor: DoctorName | null }>(WITH_DOCTOR)

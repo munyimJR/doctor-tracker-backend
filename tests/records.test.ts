@@ -84,6 +84,35 @@ describe("doctors", () => {
     expect(page.data[0].id).toBe(cardiologist.id);
   });
 
+  it("sorts by a chosen column in either direction", async () => {
+    const names = async (query: string) =>
+      (await get(`/doctors?${query}`)).data.map((d: { name: string }) => d.name);
+
+    expect(await names("sort=name&order=asc")).toEqual([
+      "Dr. Farhana Rahman",
+      "Dr. Tanvir Ahmed",
+    ]);
+    expect(await names("sort=name&order=desc")).toEqual([
+      "Dr. Tanvir Ahmed",
+      "Dr. Farhana Rahman",
+    ]);
+    // A column without a direction sorts from A to Z.
+    expect(await names("sort=specialization")).toEqual([
+      "Dr. Farhana Rahman",
+      "Dr. Tanvir Ahmed",
+    ]);
+    // Sorting keeps working together with filters and pages.
+    const page = await get("/doctors?sort=name&order=desc&limit=1&page=2");
+    expect(page.data[0].name).toBe("Dr. Farhana Rahman");
+    // Without a choice, the newest doctor is first.
+    expect((await names("")).at(0)).toBe("Dr. Tanvir Ahmed");
+  });
+
+  it("only sorts by columns on the list", async () => {
+    await agent.get("/api/v1/doctors?sort=email").expect(400);
+    await agent.get("/api/v1/doctors?sort=name&order=sideways").expect(400);
+  });
+
   it("rejects bad query values", async () => {
     await agent.get("/api/v1/doctors?limit=1000").expect(400);
     await agent.get("/api/v1/doctors?from=2026-02-31").expect(400);
@@ -190,5 +219,30 @@ describe("patients", () => {
       ),
     );
     expect(new Set(responses.map((r) => r.body.data.code)).size).toBe(5);
+  });
+
+  it("sorts patients by name and age", async () => {
+    await agent
+      .post(path())
+      .send(patientInput({ name: "Zara Khan", age: 7 }))
+      .expect(201);
+    await agent
+      .post(path())
+      .send(patientInput({ name: "Abir Das", age: 91 }))
+      .expect(201);
+
+    const first = async (query: string) =>
+      (await get(`/patients?${query}&limit=1`)).data[0];
+
+    expect((await first("sort=name&order=asc")).name).toBe("Abir Das");
+    expect((await first("sort=name&order=desc")).name).toBe("Zara Khan");
+    expect((await first("sort=age&order=asc")).age).toBe(7);
+    expect((await first("sort=age&order=desc")).age).toBe(91);
+    // The doctor's own patient list sorts the same way.
+    const own = await get(
+      `/doctors/${cardiologist.id}/patients?sort=age&order=desc&limit=1`,
+    );
+    expect(own.data[0].age).toBe(91);
+    await agent.get("/api/v1/patients?sort=phone").expect(400);
   });
 });

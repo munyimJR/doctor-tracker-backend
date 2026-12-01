@@ -133,6 +133,12 @@ filter by `specialization` and `hospital`; patients by `condition`, `status` and
 `doctorId`. The dashboard accepts `from`, `to` and `interval` (`day`, `week`,
 `month`). Search matches the beginning of any word in a name, email or record code.
 
+Lists can be ordered with `sort` and `order` (`asc` or `desc`, from A to Z when left
+out). Doctors sort by `name`, `specialization`, `hospital` or `createdAt`; patients by
+`name`, `age`, `condition`, `status` or `createdAt`. Any other column is refused with a
+`400`. Without `sort`, the newest records come first. Every sortable column has an
+index that ends in `_id`, so equal values keep a steady order between pages.
+
 ```jsonc
 // Success
 { "data": [], "meta": { "page": 1, "limit": 10, "total": 48, "totalPages": 5 } }
@@ -151,11 +157,13 @@ serves the date range. This is the output of `npm run db:explain` on the sample 
 | Doctors, first page            | `createdAt, _id`                 |        10 |           10 |        10 |
 | Doctors by specialization      | `specialization, createdAt, _id` |        10 |           10 |        10 |
 | Doctor search                  | `searchTokens`                   |         4 |            3 |         3 |
+| Doctors sorted by name         | `name, _id`                      |        10 |           10 |        10 |
 | Patients, first page           | `createdAt, _id`                 |        10 |           10 |        10 |
 | Patients by status             | `status, createdAt, _id`         |        10 |           10 |        10 |
 | Patients by condition and date | `condition, createdAt, _id`      |        10 |           10 |        10 |
 | One doctor's patients          | `doctor, createdAt, _id`         |         7 |            7 |         7 |
 | Patient search                 | `searchTokens`                   |        62 |           61 |        10 |
+| Patients sorted by age         | `age, _id`                       |        10 |           10 |        10 |
 | Patient counts for a page      | `doctor, createdAt, _id`         |        87 |        **0** |        10 |
 | Dashboard, patients per day    | `createdAt, _id`                 |       261 |        **0** |        29 |
 | Dashboard, top doctors         | `doctor, createdAt, _id`         |     1,248 |        **0** | 48 groups |
@@ -163,7 +171,9 @@ serves the date range. This is the output of `npm run db:explain` on the sample 
 | Dashboard, patients by field   | `createdAt, doctor, age`         |       261 |        **0** | 48 groups |
 
 None scans the whole collection. "0 records read" means the index alone answered.
-A search reads every match before sorting them, so very common prefixes cost more.
+The script also prints a `memorySort` column. It is "no" for every list and sorted
+list above. A search is the one exception: it reads every match before sorting them,
+so very common prefixes cost more.
 
 ## Technical decisions
 
@@ -227,7 +237,9 @@ sign-in limit is kept in each server's memory.
    app's address, without a trailing slash).
 3. Seed the live database once from your computer, with `MONGODB_URI`,
    `ADMIN_EMAIL` and `ADMIN_PASSWORD` set to the live values. This also builds the
-   indexes, which production does not build on startup.
+   indexes, which production does not build on startup. After an update that adds
+   indexes, run the seed command again, or set `AUTO_INDEX=true` once, restart the
+   service, and remove the setting.
 4. Set `API_URL` in the web app to the Render address and deploy it.
 
 A free Render service sleeps when idle, so its first request afterwards is slow.
